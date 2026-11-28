@@ -1,0 +1,13 @@
+Rôle	E-mail	Mot de passe
+Administrateur	admin@ecole-chourouk.tn	Chourouk@2026!
+Enseignant	prof@ecole-chourouk.tn	Prof@2026!
+Parent	parent@ecole-chourouk.tn	Parent@2026!
+Élève	eleve@ecole-chourouk.tn	Eleve@2026!
+Comptable	comptable@ecole-chourouk.tn	Compta@2026!
+
+Fama kif kif zeda comptes o5rin fi src/data/seed.js:
+
+Rôle	E-mail	Mot de passe
+Parent 2 (Lina)	parent2@ecole-chourouk.tn	Parent2@2026!
+Parent 3 (Amine)	parent3@ecole-chourouk.tn	Parent3@2026!
+Enseignant 2	prof2@ecole-chourouk.tn	Prof2@2026!

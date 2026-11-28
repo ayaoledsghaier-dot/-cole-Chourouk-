@@ -1,0 +1,23 @@
+import {h,useState,TD,Y,TARIF,CH,setCH,NIV,JOURS,HEURES,RL,ROLES,BADGE,cl,nm,mt,sl,kid,paid,nt,lg,up,et,T,sel,num,dat,txt,oc,om,oe,L,age,ann,ph,scope,check,calc,appr,done} from '../lib/core.js';
+import {P,I,Logo,RS,AVS,St,AN,Brand,EM,Strip,Ava,GRP} from '../components/ui.js';
+import {E,NOT,V,MENU,RW,PEERS,TYPES_EV} from '../data/entities.js';
+export function Messenger({all,setAll,u,say}){
+ const [sel,setSel]=useState(null),[gm,setGm]=useState(false),[q,setQ]=useState(''),[t,setT]=useState(''),[er,setEr]=useState(''),[to,setTo]=useState([]);
+ const cs=all.comptes.filter(c=>PEERS[u.role].includes(c.role)&&c.id!=u.id),th=id=>all.messages.filter(m=>(m.de==u.id&&m.vers==id)||(m.de==id&&m.vers==u.id)),
+  list=cs.filter(c=>(c.prenom+' '+c.nom+' '+RS[c.role]).toLowerCase().includes(q.toLowerCase())),peer=cs.find(c=>c.id==sel),
+  kc=c=>{const e=all.eleves.find(e=>e.id==c.eleve);return e?e.classe:null},pick=f=>setTo(cs.filter(f).map(c=>c.id));
+ const send=ids=>{const s=t.trim();if(!ids.length)return setEr('Choisissez au moins un destinataire.');if(!s)return setEr('Écrivez un message.');if(s.length>500)return setEr('500 caractères maximum.');
+  const g=Date.now(),hh=new Date().toTimeString().slice(0,5);
+  setAll(a=>{let r={...a,messages:[...a.messages,...ids.map((id,i)=>({id:g+i,de:u.id,vers:id,corps:s,date:TD,h:hh,n:ids.length}))]};ids.forEach(id=>{r=nt(r,id,'Nouveau message de '+u.label)});return lg(r,u.label+' a envoyé un message à '+ids.length+' destinataire(s)')});
+  setT('');setEr('');if(ids.length>1){say('Message envoyé à '+ids.length+' destinataires');setTo([]);setGm(false);setSel(ids[0])}};
+ const Comp=ids=>h('div',null,er&&h('div',{className:'err',style:{padding:'4px 16px'}},er),h('div',{className:'cmp'},h('input',{value:t,placeholder:'Écrire un message…','aria-label':'Message',onChange:x=>setT(x.target.value),onKeyDown:x=>x.key=='Enter'&&send(ids)}),h('button',{className:'btn',onClick:()=>send(ids),'aria-label':'Envoyer'},h(I,{n:'send',s:18}))));
+ let right;
+ if(gm)right=h('div',{className:'th'},h('div',{className:'thh'},h(St,{e:'📣',c:'sm'}),h('div',null,'Message groupé',h('div',{className:'mut',style:{fontSize:12,fontWeight:400}},to.length+' destinataire(s) sélectionné(s)'))),
+  h('div',{style:{flex:1,overflowY:'auto',padding:16,background:'var(--bg)'}},h('div',{style:{display:'flex',gap:8,flexWrap:'wrap',marginBottom:10}},...[['Tous les parents',c=>c.role=='parent'],['Tous les enseignants',c=>c.role=='enseignant'],...all.classes.map(k=>['Parents · '+cl(all,k.id),c=>c.role=='parent'&&kc(c)==k.id])].filter(([,f])=>cs.some(f)).map(([l,f])=>h('button',{key:l,className:'btn g s',onClick:()=>pick(f)},l)),h('button',{className:'btn g s',onClick:()=>setTo([])},'Tout désélectionner')),
+   ...cs.map(c=>h('label',{key:c.id,className:'row',style:{cursor:'pointer',margin:0}},h('span',{style:{display:'flex',gap:10,alignItems:'center'}},h('input',{type:'checkbox',style:{width:18,minHeight:18},checked:to.includes(c.id),onChange:()=>setTo(to.includes(c.id)?to.filter(x=>x!=c.id):[...to,c.id])}),c.prenom+' '+c.nom),h('span',{className:'badge'},RS[c.role]+(kc(c)?' · '+cl(all,kc(c)):''))))),Comp(to));
+ else if(peer)right=h('div',{className:'th'},h('div',{className:'thh'},h(Ava,{c:peer}),h('div',null,peer.prenom+' '+peer.nom,h('div',{className:'mut',style:{fontSize:12,fontWeight:400}},RS[peer.role]+' · '+peer.tel+' · messages non modifiables'))),
+  h('div',{className:'msgs'},...[...th(peer.id)].reverse().map(m=>h('div',{key:m.id,className:'bub'+(m.de==u.id?' me':'')},m.corps,h('small',null,m.date+' · '+m.h+(m.n>1?' · envoyé à '+m.n+' destinataires':'')))),!th(peer.id).length&&h('div',{className:'empty'},'Démarrez la conversation')),Comp([peer.id]));
+ else right=h('div',{className:'th',style:{alignItems:'center',justifyContent:'center',gap:12,textAlign:'center',padding:24}},h(St,{e:'🦁',c:'fl'}),h('h3',null,'Vos messages'),h('p',{className:'mut',style:{margin:0}},'Choisissez un contact'+(GRP[u.role]?' ou envoyez un message groupé à plusieurs parents.':'.')));
+ return h('div',{className:'chat'},h('div',{className:'cl'},h('div',{style:{padding:12}},h('input',{placeholder:'Rechercher un contact…','aria-label':'Rechercher',value:q,onChange:x=>setQ(x.target.value)}),GRP[u.role]&&h('button',{className:'btn',style:{width:'100%',marginTop:10},onClick:()=>{setGm(true);setSel(null)}},h(I,{n:'send',s:16}),'Message groupé')),
+  ...list.map(c=>{const l=th(c.id).slice(-1)[0];return h('button',{key:c.id,className:'cp'+(sel==c.id&&!gm?' on':''),onClick:()=>{setSel(c.id);setGm(false)}},h(Ava,{c}),h('div',null,h('b',null,c.prenom+' '+c.nom),h('small',null,RS[c.role]+(l?' · '+l.corps:''))))})),right);
+}
